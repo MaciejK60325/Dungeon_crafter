@@ -1,11 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import './Dashboard.css';
 import CharacterCreator from './CharacterCreator';
 
 export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
     const API_URL = "http://127.0.0.1:8000";
-    const defaultRoomImage = 'assets/defaultRoomImage.png';
-    const availableTags = ["D&D 5e", "Cyberpunk", "Campaign", "One-Shot", "High Fantasy", "Dark Fantasy", "Dungeon Crawl", "sci-fi"];
 
     const [rooms, setRooms] = useState([]);
     const [currentNav, setCurrentNav] = useState('rooms');
@@ -13,26 +11,32 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
     const [activeTab, setActiveTab] = useState('GM');
     const [selectedTags, setSelectedTags] = useState([]);
 
+    const [localImages, setLocalImages] = useState({});
     const [joinCode, setJoinCode] = useState('');
     const [revealedCodes, setRevealedCodes] = useState([]);
     const [copyNotification, setCopyNotification] = useState(false);
     const [warningNotification, setWarningNotification] = useState('');
-    const [message, setMessage] = useState({ text: '', type: '' });
 
-    // CREATE MODAL STATES
+    const defaultRoomImage = 'assets/defaultRoomImage.png'
+    // MODAL STATES
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [newRoomName, setNewRoomName] = useState('');
     const [newRoomRole, setNewRoomRole] = useState('GM');
     const [newRoomTags, setNewRoomTags] = useState([]);
     const [newRoomImg, setNewRoomImg] = useState([defaultRoomImage, null]);
+    const [isRefreshed, setIsRefreshed] = useState(false);
 
     // EDIT MODAL STATES
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-    const [editedRoomID, setEditedRoomID] = useState(null);
+    const [editedRoomID, setEditedRoomID] = useState();
     const [editedRoomName, setEditedRoomName] = useState('');
-    const [editedRoomTags, setEditedRoomTags] = useState([]);
-    const [editedRoomImg, setEditedRoomImg] = useState(defaultRoomImage);
+    const [editedRoomTags, setEditedRoomTags] = useState('');
+    const [editedRoomImg, setEditedRoomImg] = useState([defaultRoomImage, null]);
     const [editedRoomCode, setEditedRoomCode] = useState('');
+
+
+    const availableTags = ["D&D 5e", "Cyberpunk", "Campaign", "One-Shot", "High Fantasy", "Dark Fantasy", "Dungeon Crawl", "sci-fi"];
+    const [message, setMessage] = useState({ text: '', type: '' });
 
     useEffect(() => {
         if (!isDarkMode) document.body.classList.add('light-theme');
@@ -47,38 +51,31 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
     };
 
     const handleTagChange = (tag) => {
-        setSelectedTags(prev =>
-            prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
-        );
-    };
-
-    const handleModalTagToggle = (tag) => {
-        setNewRoomTags(prev =>
-            prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
-        );
-    };
-
-    const handleEditModalTagToggle = (tag) => {
-        setEditedRoomTags(prev =>
-            prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
-        );
-    };
-
-    const handleNewRoomImageUpload = (e) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            const previewUrl = URL.createObjectURL(file);
-            setNewRoomImg([previewUrl, file]);
+        if (selectedTags.includes(tag)) {
+            setSelectedTags(selectedTags.filter(t => t !== tag));
+        } else {
+            setSelectedTags([...selectedTags, tag]);
         }
     };
 
-    const handleRemoveNewRoomImage = (e) => {
-        e.preventDefault();
-        setNewRoomImg([defaultRoomImage, null]);
+    const handleModalTagToggle = (tag) => {
+        if (newRoomTags.includes(tag)) {
+            setNewRoomTags(newRoomTags.filter(t => t !== tag));
+        } else {
+            setNewRoomTags([...newRoomTags, tag]);
+        }
+    };
+
+    const handleEditModalTagToggle = (tag) => {
+        if (editedRoomTags.includes(tag)) {
+            setEditedRoomTags(editedRoomTags.filter(t => t !== tag));
+        } else {
+            setEditedRoomTags([...editedRoomTags, tag]);
+        }
     };
 
     const handleImageUpload = (roomId, e) => {
-        const file = e.target.files?.[0];
+        const file = e.target.files[0];
         if (file) {
             const imageUrl = URL.createObjectURL(file);
             setRooms(prev => prev.map(r => r.id === roomId ? { ...r, image_url: imageUrl } : r));
@@ -87,108 +84,36 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
 
     const handleRemoveImage = (roomId, e) => {
         e.preventDefault();
-        setRooms(prev => prev.map(r => r.id === roomId ? { ...r, image_url: defaultRoomImage } : r));
+        setRooms(prev => prev.map(r => r.id === roomId ? { ...r, image_url: '' } : r));
     };
-
-    const handleRefreshRooms = useCallback(async () => {
-        setMessage({ text: '', type: '' });
-        const loadedRooms = [];
-
-        try {
-            const res = await fetch(`${API_URL}/rooms/?userID=${userID}`, { method: "GET" });
-            const data = await res.json();
-
-            if (res.ok && Array.isArray(data)) {
-                for (const room of data) {
-                    const tagsArray = room.tags ? room.tags.split(",").filter(Boolean) : [];
-                    let imgUrl = defaultRoomImage;
-                    if (room.img && room.img !== defaultRoomImage) {
-                        imgUrl = typeof room.img === 'string' ? room.img : URL.createObjectURL(room.img);
-                    }
-
-                    loadedRooms.push({
-                        id: room.roomID,
-                        name: room.roomName,
-                        room_code: room.roomCode,
-                        role: 'GM',
-                        isFriendRoom: false,
-                        tags: tagsArray,
-                        image_url: imgUrl,
-                        isOpen: true
-                    });
-                }
-            } else if (!res.ok) {
-                setMessage({ text: data.detail || "API error: Failed to load rooms", type: "error" });
-            }
-        } catch (err) {
-            setMessage({ text: "Critical error: No response from API server", type: "error" });
-            console.error("API Connection Error:", err);
-        }
-
-        try {
-            const res = await fetch(`${API_URL}/friendRooms/?userID=${userID}`, { method: "GET" });
-            const data = await res.json();
-
-            if (res.ok && Array.isArray(data)) {
-                for (const room of data) {
-                    const tagsArray = room.tags ? room.tags.split(",").filter(Boolean) : [];
-                    loadedRooms.push({
-                        id: room.roomID,
-                        name: room.roomName,
-                        room_code: room.roomCode,
-                        role: 'Player',
-                        isFriendRoom: true,
-                        tags: tagsArray,
-                        image_url: room.img || defaultRoomImage,
-                        isOpen: true
-                    });
-                }
-            } else if (!res.ok) {
-                setMessage({ text: data.detail || "API error: Failed to load friend rooms", type: "error" });
-            }
-        } catch (err) {
-            setMessage({ text: "Critical error: No response from API server", type: "error" });
-            console.error("API Connection Error:", err);
-        }
-
-        setRooms(loadedRooms);
-    }, [API_URL, userID, defaultRoomImage]);
-
-    useEffect(() => {
-        if (currentNav === 'rooms') {
-            handleRefreshRooms();
-        }
-    }, [currentNav, handleRefreshRooms]);
 
     const handleDeleteRoom = async (roomId, e) => {
         e.preventDefault();
+
         try {
             const res = await fetch(`${API_URL}/rooms/?roomID=${roomId}`, {
                 method: 'DELETE'
             });
-            if (res.ok) {
-                await handleRefreshRooms();
-            } else {
-                const data = await res.json();
-                setMessage({ text: data.detail || "Failed to delete room", type: "error" });
-            }
-        } catch (err) {
+        }
+        catch (err) {
             setMessage({ text: "Critical error: No response from API server", type: "error" });
             console.error("API Connection Error:", err);
         }
+        setIsRefreshed(false)
+        //setRooms(prev => prev.filter(room => room.id !== roomId));
     };
 
     const toggleCodeVisibility = (roomId) => {
-        setRevealedCodes(prev =>
-            prev.includes(roomId) ? prev.filter(id => id !== roomId) : [...prev, roomId]
-        );
+        if (revealedCodes.includes(roomId)) {
+            setRevealedCodes(revealedCodes.filter(id => id !== roomId));
+        } else {
+            setRevealedCodes([...revealedCodes, roomId]);
+        }
     };
 
     const toggleRoomStatus = (roomId, e) => {
         e.preventDefault();
-        setRooms(prev =>
-            prev.map(r => r.id === roomId && !r.isFriendRoom ? { ...r, isOpen: !r.isOpen } : r)
-        );
+        setRooms(prev => prev.map(r => r.id === roomId && !r.isFriendRoom ? { ...r, isOpen: !r.isOpen } : r));
     };
 
     const copyRoomCode = (code, e) => {
@@ -211,105 +136,179 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
         onEnterRoom(room.room_code, room.role, room.name);
     };
 
-    const handleCreateRoomSubmit = async (e) => {
-        e.preventDefault();
-        if (!newRoomName.trim()) return;
+    const handleRefreshRooms = async () => {
+        setIsRefreshed(true)
+        try {
+            const res = await fetch(`${API_URL}/rooms/?userID=${userID}`, {
+                method: "GET"
+            });
+            const data = await res.json()
 
-        const generatedCode = generateRoomCode();
-        const imgValue = newRoomImg[0] !== defaultRoomImage && newRoomImg[1] ? newRoomImg[0] : defaultRoomImage;
+            if (res.ok) {
+                setRooms([])
+                setLocalImages({})
+                for (const room in data) {
+                    const t = data[room].tags.split(",")
+
+                    const i_url = defaultRoomImage
+                    if (data[room].img != defaultRoomImage && data[room].img != null)
+                        i_url = URL.createObjectURL(data[room].img)
+
+                    const newRoomPayload = {
+                        id: data[room].roomID,
+                        name: data[room].roomName,
+                        room_code: data[room].roomCode,
+                        role: 'GM',
+                        tags: t,
+                        image_url: i_url,
+                        isOpen: true
+                    };
+                    setRooms(prev => [...prev, newRoomPayload]);
+                    setLocalImages(prev => ({ ...prev, [data[room].roomID]: i_url }))
+                }
+            } else {
+                setMessage({ text: data.detail || "API error: Registration failed", type: "error" });
+            }
+        }
+        catch (err) {
+            setMessage({ text: "Critical error: No response from API server", type: "error" });
+            console.error("API Connection Error:", err);
+        }
 
         try {
+            const res = await fetch(`${API_URL}/friendRooms/?userID=${userID}`, {
+                method: "GET"
+            });
+            const data = await res.json()
+
+            if (res.ok) {
+                for (const room in data) {
+                    const t = data[room].tags.split(",")
+
+                    const newRoomPayload = {
+                        id: data[room].roomID,
+                        name: data[room].roomName,
+                        room_code: data[room].roomCode,
+                        role: 'Player',
+                        tags: t,
+                        image_url: data[room].img,
+                        isOpen: true
+                    };
+                    setRooms(prev => [...prev, newRoomPayload]);
+                }
+            } else {
+                setMessage({ text: data.detail || "API error: Registration failed", type: "error" });
+            }
+        }
+        catch (err) {
+            setMessage({ text: "Critical error: No response from API server", type: "error" });
+            console.error("API Connection Error:", err);
+        }
+    }
+
+    const handleCreateRoomSubmit = async (e) => {
+        e.preventDefault();
+
+
+        const generatedCode = generateRoomCode();
+
+        try {
+            const t_img = newRoomImg[0] != defaultRoomImage && newRoomImg != null ? newRoomImg[1] : newRoomImg[0]
+
+
+            if (!newRoomName.trim()) return;
+
             const res = await fetch(`${API_URL}/rooms/`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     userID: userID,
                     roomName: newRoomName,
-                    tags: newRoomTags.join(","),
+                    tags: newRoomTags.toString(),
                     roomCode: generatedCode,
-                    img: imgValue
+                    img: t_img
                 })
-            });
+            })
             const data = await res.json();
 
             if (res.ok) {
-                setNewRoomName('');
-                setNewRoomRole('GM');
-                setNewRoomTags([]);
-                setNewRoomImg([defaultRoomImage, null]);
-                setIsModalOpen(false);
-                await handleRefreshRooms();
+
             } else {
-                setMessage({ text: data.detail || "API error: Room creation failed", type: "error" });
+                setMessage({ text: data.detail || "API error: Registration failed", type: "error" });
             }
-        } catch (err) {
+        }
+        catch (err) {
             setMessage({ text: "Critical error: No response from API server", type: "error" });
             console.error("API Connection Error:", err);
         }
+
+        setIsRefreshed(false)
+
+        // setRooms(prev => [...prev, newRoomPayload]);
+        setNewRoomName('');
+        setNewRoomRole('GM');
+        setNewRoomTags([]);
+        setIsModalOpen(false);
+        setNewRoomImg([defaultRoomImage, null]);
     };
 
     const handleEditRoomSubmit = async (e) => {
         e.preventDefault();
-        if (!editedRoomName.trim() || !editedRoomID) return;
+        console.log("edit room");
 
         try {
+            //const t_img = editedRoomImg[0] != defaultRoomImage && editedRoomImg != null ? editedRoomImg[1] : editedRoomImg[0]
+
+            //if (!newRoomName.trim()) return;
+
             const res = await fetch(`${API_URL}/rooms/${editedRoomID}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     userID: userID,
                     roomName: editedRoomName,
-                    tags: Array.isArray(editedRoomTags) ? editedRoomTags.join(",") : String(editedRoomTags),
+                    tags: editedRoomTags.toString(),
                     roomCode: editedRoomCode,
                     img: editedRoomImg
                 })
-            });
-
+            })
             if (res.ok) {
-                setIsEditModalOpen(false);
-                await handleRefreshRooms();
-            } else {
-                const data = await res.json();
-                setMessage({ text: data.detail || "API error: Room update failed", type: "error" });
+
             }
-        } catch (err) {
-            setMessage({ text: "Critical error: No response from API server", type: "error" });
+        }
+        catch (err) {
             console.error("API Connection Error:", err);
         }
+        setIsRefreshed(false);
+        setIsEditModalOpen(false);
     };
 
     const setEditedRoomValues = (room) => {
         setIsEditModalOpen(true);
         setEditedRoomID(room.id);
         setEditedRoomName(room.name);
-        setEditedRoomTags(Array.isArray(room.tags) ? room.tags : []);
-        setEditedRoomImg(room.image_url || defaultRoomImage);
+        setEditedRoomTags(room.tags);
+        setEditedRoomImg(room.image_url);
         setEditedRoomCode(room.room_code);
+
     };
 
-    const handleJoinRoom = async () => {
-        if (!joinCode.trim()) return;
-
+    const HandleJoinRoom = async () => {
         try {
-            const res = await fetch(`${API_URL}/joinRoom/?roomCode=${encodeURIComponent(joinCode)}&userID=${userID}`, {
+            const res = await fetch(`${API_URL}/joinRoom/?roomCode=${joinCode}&userID=${userID}`, {
                 method: "POST",
             });
             const data = await res.json();
-
-            if (res.ok) {
-                setJoinCode('');
-                await handleRefreshRooms();
-            } else {
-                setMessage({ text: data.detail || "API error: Failed to join room", type: "error" });
-            }
-        } catch (err) {
+            setIsRefreshed(false)
+        }
+        catch (err) {
             setMessage({ text: "Critical error: No response from API server", type: "error" });
             console.error("API Connection Error:", err);
         }
-    };
+    }
 
     const filteredRooms = rooms.filter(room => {
-        if (room.role !== activeTab) return false;
+        if (room.role != activeTab) return false
         if (selectedTags.length === 0) return true;
         return room.tags && selectedTags.every(tag => room.tags.includes(tag));
     });
@@ -327,28 +326,29 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
                 </div>
                 <div className="nav-right">
                     <span className="profile-name">[{username}]</span>
-                    <button onClick={() => setIsDarkMode(prev => !prev)} className="theme-btn">
-                        {isDarkMode ? 'Light' : 'Dark'}
-                    </button>
                     <button onClick={onLogout} className="logout-btn">Log out</button>
                 </div>
             </header>
 
             {/* Placeholder screens for other nav tabs */}
-            {currentNav !== 'rooms' && currentNav !== 'characters' && (
+            {currentNav !== 'rooms' && (
                 <div style={{ padding: '40px', color: 'var(--text-muted)', textAlign: 'center' }}>
                     <h2>[{currentNav.toUpperCase()}] Screen Content Placeholder</h2>
                 </div>
             )}
 
+
             {currentNav === 'characters' && (
                 <CharacterCreator userID={userID} />
             )}
 
+
             {/* Core Rooms Grid Dashboard View */}
             {currentNav === 'rooms' && (
                 <div className="main-layout">
+                    {isRefreshed === false && handleRefreshRooms()}
                     <aside className="filters-sidebar">
+
                         <hr style={{ border: 'none', borderTop: '1px solid var(--color-border)', width: '100%', margin: '15px 0' }} />
 
                         <h3>filters:</h3>
@@ -356,11 +356,7 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
                         <div className="tags-container">
                             {availableTags.map(tag => (
                                 <label key={tag} className="tag-item">
-                                    <input
-                                        type="checkbox"
-                                        checked={selectedTags.includes(tag)}
-                                        onChange={() => handleTagChange(tag)}
-                                    />
+                                    <input type="checkbox" checked={selectedTags.includes(tag)} onChange={() => handleTagChange(tag)} />
                                     {tag}
                                 </label>
                             ))}
@@ -383,17 +379,13 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
                             {filteredRooms.map(room => (
                                 <div key={room.id} className="room-card" style={{ position: 'relative' }}>
                                     {activeTab === 'GM' && (
-                                        <button
-                                            className="delete-room-btn"
-                                            onClick={(e) => handleDeleteRoom(room.id, e)}
-                                            title="Delete Room"
-                                        ></button>
+                                        <button className="delete-room-btn" onClick={(e) => handleDeleteRoom(room.id, e)} title="Delete Room"></button>
                                     )}
 
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                                         <h3 style={{ margin: 0 }}>[{room.name}]</h3>
                                         <span
-                                            onClick={(e) => !room.isFriendRoom && toggleRoomStatus(room.id, e)}
+                                            onClick={(e) => activeTab == 'GM' && toggleRoomStatus(room.id, e)}
                                             title={
                                                 room.isFriendRoom
                                                     ? (room.isOpen ? "Status pokoju znajomego: Otwarty" : "Status pokoju znajomego: Zamknięty")
@@ -404,7 +396,7 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
                                                 height: '10px',
                                                 borderRadius: '50%',
                                                 backgroundColor: room.isOpen ? '#4caf50' : '#f44336',
-                                                cursor: room.isFriendRoom ? 'default' : 'pointer',
+                                                cursor: activeTab === 'Player' ? 'default' : 'pointer',
                                                 display: 'inline-block',
                                                 boxShadow: room.isOpen ? '0 0 6px rgba(76, 175, 80, 0.6)' : '0 0 6px rgba(244, 67, 54, 0.6)'
                                             }}
@@ -412,80 +404,34 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
                                     </div>
 
                                     <label className="room-image-label">
-                                        <div
-                                            className="room-image"
-                                            style={{
-                                                backgroundImage: `url(${room.image_url || defaultRoomImage})`,
-                                                backgroundColor: '#222',
-                                                cursor: 'pointer'
-                                            }}
-                                        ></div>
-                                        <input
-                                            type="file"
-                                            accept="image/*"
-                                            onChange={(e) => handleImageUpload(room.id, e)}
-                                            style={{ display: 'none' }}
-                                        />
+                                        <div className="room-image" style={{ backgroundImage: `url(${room.image_url || 'https://via.placeholder.com/300?text=Okładka+Pokoju'})`, backgroundColor: '#222', cursor: 'pointer' }}></div>
+                                        <input type="file" accept="image/*" onChange={(e) => handleImageUpload(room.id, e)} style={{ display: 'none' }} />
                                     </label>
 
-                                    {room.image_url && room.image_url !== defaultRoomImage && (
-                                        <button
-                                            className="remove-img-btn"
-                                            onClick={(e) => handleRemoveImage(room.id, e)}
-                                        >
-                                            [Remove Image]
-                                        </button>
-                                    )}
+                                    {room.image_url && room.image_url != defaultRoomImage && <button className="remove-img-btn" onClick={(e) => handleRemoveImage(room.id, e)}>[Remove Image]</button>}
 
                                     <div className="room-tags" style={{ display: 'flex', gap: '5px', flexWrap: 'wrap', margin: '5px 0' }}>
-                                        {room.tags && room.tags.map(t => (
-                                            <span
-                                                key={t}
-                                                style={{
-                                                    fontSize: '10px',
-                                                    background: 'var(--bg-main)',
-                                                    padding: '2px 6px',
-                                                    borderRadius: '3px',
-                                                    color: 'var(--color-accent)'
-                                                }}
-                                            >
-                                                {t}
-                                            </span>
-                                        ))}
+                                        {room.tags && room.tags.map(t => <span key={t} style={{ fontSize: '10px', background: 'var(--bg-main)', padding: '2px 6px', borderRadius: '3px', color: 'var(--color-accent)' }}>{t}</span>)}
                                     </div>
 
                                     <div className="code-display-container">
                                         <span>Kod pokoju:</span>
-                                        <span
-                                            className="code-value"
-                                            onClick={(e) => copyRoomCode(room.room_code, e)}
-                                            style={{ cursor: 'pointer' }}
-                                            title="Click to copy"
-                                        >
+                                        <span className="code-value" onClick={(e) => copyRoomCode(room.room_code, e)} style={{ cursor: 'pointer' }} title="Click to copy">
                                             {revealedCodes.includes(room.id) ? room.room_code : '•••••'}
                                         </span>
-                                        <button
-                                            className={`eye-btn ${!revealedCodes.includes(room.id) ? 'hidden-mode' : ''}`}
-                                            onClick={() => toggleCodeVisibility(room.id)}
-                                        ></button>
+                                        <button className={`eye-btn ${!revealedCodes.includes(room.id) ? 'hidden-mode' : ''}`} onClick={() => toggleCodeVisibility(room.id)}></button>
                                     </div>
-
-                                    {activeTab === 'GM' && (
-                                        <div className='room-actions'>
-                                            <button
-                                                className="active-role"
-                                                style={{
-                                                    width: '100%',
-                                                    opacity: room.isOpen ? 1 : 0.6,
-                                                    borderColor: room.isOpen ? 'var(--color-accent)' : '#555'
-                                                }}
-                                                onClick={() => setEditedRoomValues(room)}
-                                            >
-                                                Edit Room
-                                            </button>
-                                        </div>
-                                    )}
-
+                                    {activeTab === 'GM' && (<div className='room-actions'>
+                                        <button
+                                            className="active-role"
+                                            style={{
+                                                width: '100%',
+                                                opacity: room.isOpen ? 1 : 0.6,
+                                                borderColor: room.isOpen ? 'var(--color-accent)' : '#555'
+                                            }}
+                                            onClick={() => setEditedRoomValues(room)}
+                                        >Edit Room</button>
+                                    </div>)}
                                     <div className="room-actions">
                                         <button
                                             className="active-role"
@@ -508,37 +454,12 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
                                     <div className="plus-sign">+</div>
                                 </div>
                             )}
-
                             {activeTab === 'Player' && (
                                 <div className="room-card join-room-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                                     <h3>[join a room]</h3>
                                     <div className="join-input-container" style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '15px' }}>
-                                        <input
-                                            type="text"
-                                            placeholder="Enter 6-digit code"
-                                            value={joinCode}
-                                            onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                                            maxLength={6}
-                                            style={{
-                                                background: 'var(--bg-main)',
-                                                border: '1px solid var(--color-border)',
-                                                color: 'var(--color-accent)',
-                                                padding: '10px',
-                                                textAlign: 'center',
-                                                fontSize: '16px',
-                                                borderRadius: '4px',
-                                                width: '100%',
-                                                boxSizing: 'border-box',
-                                                letterSpacing: '2px'
-                                            }}
-                                        />
-                                        <button
-                                            onClick={handleJoinRoom}
-                                            className="apply-btn"
-                                            style={{ margin: '5px 0 0 0' }}
-                                        >
-                                            Enter Room
-                                        </button>
+                                        <input type="text" placeholder="Enter 6-digit code" value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase())} maxLength={6} style={{ background: 'var(--bg-main)', border: '1px solid var(--color-border)', color: 'var(--color-accent)', padding: '10px', textAlign: 'center', fontSize: '16px', borderRadius: '4px', width: '100%', boxSizing: 'border-box', letterSpacing: '2px' }} />
+                                        <button onClick={() => HandleJoinRoom()} className="apply-btn" style={{ margin: '5px 0 0 0' }}>Enter Room</button>
                                     </div>
                                 </div>
                             )}
@@ -593,40 +514,16 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
                         <form onSubmit={handleCreateRoomSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                             <div className="form-group">
                                 <label>Dungeon Name</label>
-                                <input
-                                    type="text"
-                                    value={newRoomName}
-                                    onChange={(e) => setNewRoomName(e.target.value)}
-                                    required
-                                />
+                                <input type="text" value={newRoomName} onChange={(e) => setNewRoomName(e.target.value)} required />
                             </div>
 
                             <div className='form-group'>
                                 <label>Room image</label>
                                 <label className="room-image-label">
-                                    <div
-                                        className="room-image"
-                                        style={{
-                                            backgroundImage: `url(${newRoomImg[0] || defaultRoomImage})`,
-                                            backgroundColor: '#222'
-                                        }}
-                                    ></div>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        onChange={handleNewRoomImageUpload}
-                                        style={{ display: 'none' }}
-                                    />
+                                    <div className="room-image" style={{ backgroundImage: `url(${newRoomImg[0] || 'https://via.placeholder.com/300?text=Click+to+upload'})`, backgroundColor: '#222' }}></div>
+                                    <input type="file" accept="image/*" onChange={(e) => handleNewRoomImageUpload(e)} style={{ display: 'none' }} />
                                 </label>
-                                {newRoomImg && newRoomImg[0] !== defaultRoomImage && (
-                                    <button
-                                        type="button"
-                                        className="remove-img-btn"
-                                        onClick={handleRemoveNewRoomImage}
-                                    >
-                                        [Remove Image]
-                                    </button>
-                                )}
+                                {(newRoomImg && newRoomImg[0] != defaultRoomImage) && <button className="remove-img-btn" onClick={(e) => handleRemoveNewRoomImage(e)}>[Remove Image]</button>}
                             </div>
 
                             <div className="form-group">
@@ -653,7 +550,6 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
                     </div>
                 </div>
             )}
-
             {/* Room Edit Modal Window */}
             {isEditModalOpen && (
                 <div className='modal-overlay'>
@@ -662,27 +558,16 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
                         <form onSubmit={handleEditRoomSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                             <div className="form-group">
                                 <label>Dungeon Name</label>
-                                <input
-                                    type="text"
-                                    value={editedRoomName}
-                                    onChange={(e) => setEditedRoomName(e.target.value)}
-                                    required
-                                />
+                                <input type="text" value={editedRoomName} onChange={(e) => setEditedRoomName(e.target.value)} required />
                             </div>
-
                             <div className='form-group'>
                                 <label>Room image</label>
                                 <label className="room-image-label">
-                                    <div
-                                        className="room-image"
-                                        style={{
-                                            backgroundImage: `url(${editedRoomImg || defaultRoomImage})`,
-                                            backgroundColor: '#222'
-                                        }}
-                                    ></div>
+                                    <div className="room-image" style={{ backgroundImage: `url(${editedRoomImg[0] || 'https://via.placeholder.com/300?text=Click+to+upload'})`, backgroundColor: '#222' }}></div>
+                                    {/* <input type="file" accept="image/*" onChange={(e) => handleNewRoomImageUpload(e)} style={{ display: 'none' }} /> */}
                                 </label>
+                                {/* {(editedRoomImg && editedRoomImg[0]!=defaultRoomImage) && <button className="remove-img-btn" onClick={(e) => handleRemoveNewRoomImage(e)}>[Remove Image]</button>} */}
                             </div>
-
                             <div className="form-group">
                                 <label>Select Tags</label>
                                 <div className="tags-container" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -698,7 +583,6 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
                                     ))}
                                 </div>
                             </div>
-
                             <div className="modal-actions">
                                 <button type="button" className="cancel-btn" onClick={() => setIsEditModalOpen(false)}>Cancel</button>
                                 <button type="submit" className="apply-btn">Edit Dungeon</button>
@@ -706,6 +590,7 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
                         </form>
                     </div>
                 </div>
+
             )}
         </div>
     );
