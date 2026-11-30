@@ -97,7 +97,6 @@ export default function CharacterCreator({ userID }) {
                         name: name.trim(),
                         race: race.trim(),
                         prof: prof.trim(),
-                        user_id: Number(userID)
                     })
                 }
             );
