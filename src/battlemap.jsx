@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './Battlemap.css';
 
-export default function Battlemap({ roomId, role, roomName, username, onLeave }) {
+export default function Battlemap({userId, roomId, role, roomName, username, roomCode, onLeave }) {
+    const API_URL = "http://127.0.0.1:8000";
     const GRID_SIZE = 60;
 
     const [tokensOnMap, setTokensOnMap] = useState([]);
@@ -16,6 +17,7 @@ export default function Battlemap({ roomId, role, roomName, username, onLeave })
     const [playersList, setPlayersList] = useState([]);
     const [playerToKick, setPlayerToKick] = useState(null);
     const [copyNotification, setCopyNotification] = useState(false);
+    const [gameMaster, setGameMaster] = useState({})
 
     const [isManagerOpen, setIsManagerOpen] = useState(false);
     const [managerTab, setManagerTab] = useState('all');
@@ -47,12 +49,60 @@ export default function Battlemap({ roomId, role, roomName, username, onLeave })
     ]);
 
     useEffect(() => {
-        setPlayersList([
-            { id: 'p1', name: `${username || 'Ty'} (Ty)`, role: role || 'GM', active: true, isOwner: true },
-            { id: 'p2', name: 'Gracz 2', role: 'Player', active: true, isOwner: false },
-            { id: 'p3', name: 'Gracz 3', role: 'Player', active: false, isOwner: false }
-        ]);
+        getGameMaster();
+
+        handleRefreshPlayerList()
     }, [username, role]);
+
+    const getGameMaster = async ()=>
+    {
+        try
+        {
+            const res = await fetch(`${API_URL}/roomPlayers/gm/?roomID=${roomId}`, {
+                method: "GET"
+            });
+            const data = await res.json()
+
+            console.log(data);
+
+            const gmName = (role=="GM")?`${data.name} (ty)`:data.name;
+            setGameMaster({id: data.id, name: gmName, role: 'GM', active: true, isOwner: true})
+        }
+        catch(err)
+        {
+            console.error(err)
+        }
+    }
+
+    const handleRefreshPlayerList = async (e) => {
+        try{
+            setPlayersList([gameMaster]);
+
+            console.log(roomId)
+            const res = await fetch(`${API_URL}/roomPlayers/?roomID=${roomId}`, {
+                method: "GET"
+            });
+            const data = await res.json()
+            
+            for(const player in data)
+            {
+                const playerName = (data[player].id == userId)?  data[player].name+" (ty)" : data[player].name;
+                const player_d = {id: data[player].id, name:  playerName, isOwner: false};
+                setPlayersList(prev=>[...prev, player_d])
+            }
+
+            console.log(data)
+        }
+        catch(err)
+        {
+            console.error(err)
+        }
+
+    }
+    const handleOpenPlayerManu = async () =>{
+        handleRefreshPlayerList()
+        setIsPlayersMenuOpen(!isPlayersMenuOpen)
+    }
 
     const handleCanvasMouseDown = (e) => {
         e.preventDefault(); 
@@ -207,15 +257,30 @@ export default function Battlemap({ roomId, role, roomName, username, onLeave })
         setCustomAssets(prev => prev.map(a => a.id === id ? { ...a, isFavorite: !a.isFavorite } : a));
     };
 
-    const confirmKickPlayer = () => {
-        if (playerToKick) {
-            setPlayersList(prev => prev.filter(p => p.id !== playerToKick.id));
-            setPlayerToKick(null);
+    const confirmKickPlayer = async (e) => {
+        if (!playerToKick) {return}
+        e.preventDefault();
+
+        try{
+            const res = await fetch(`${API_URL}/roomPlayers/?userID=${playerToKick.id}&roomID=${roomId}`, {
+                method: 'DELETE',
+            });
+            const data = await res.json()
+            
         }
+        catch(err)
+        {
+            console.error(err)
+        }
+        setPlayersList(prev => prev.filter(p => p.id !== playerToKick.id));
+        handleRefreshPlayerList()
+
+        
+        setPlayerToKick(null);
     };
 
     const copyRoomCode = () => {
-        navigator.clipboard.writeText(roomId || '');
+        navigator.clipboard.writeText(roomCode || '');
         setCopyNotification(true);
         setTimeout(() => {
             setCopyNotification(false);
@@ -254,7 +319,7 @@ export default function Battlemap({ roomId, role, roomName, username, onLeave })
                             <button
                                 type="button"
                                 className={`vtt-players-toggle-btn ${isPlayersMenuOpen ? 'active' : ''}`}
-                                onClick={() => setIsPlayersMenuOpen(!isPlayersMenuOpen)}
+                                onClick={() => handleOpenPlayerManu()}
                                 title="Manage Room & Players"
                             >
                                 <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
@@ -268,7 +333,7 @@ export default function Battlemap({ roomId, role, roomName, username, onLeave })
                                             <span style={{ fontSize: '11px', color: '#4caf50', background: 'rgba(76, 175, 80, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>● Otwarty</span>
                                         </div>
                                         <div className="room-code-share-row">
-                                            <span className="room-code-text" onClick={copyRoomCode} style={{ cursor: 'pointer' }} title="Click to copy">{isCodeVisible ? roomId : "••••••"}</span>
+                                            <span className="room-code-text" onClick={copyRoomCode} style={{ cursor: 'pointer' }} title="Click to copy">{isCodeVisible ? roomCode : "••••••"}</span>
                                             <div className="room-code-actions">
                                                 <button type="button" className="visibility-toggle-btn" onClick={() => setIsCodeVisible(!isCodeVisible)}>👁</button>
                                                 <button type="button" className="copy-code-btn" onClick={copyRoomCode}>Copy</button>
@@ -544,8 +609,8 @@ export default function Battlemap({ roomId, role, roomName, username, onLeave })
                                 Cancel
                             </button>
                             <button 
-                                type="button" 
-                                onClick={confirmKickPlayer}
+                                type="submit" 
+                                onClick={(e) => confirmKickPlayer(e)}
                                 style={{ padding: '8px 16px', background: '#cf6679', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}
                             >
                                 Kick

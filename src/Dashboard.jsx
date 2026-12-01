@@ -132,7 +132,7 @@ export default function Dashboard({userID, username, onLogout, onEnterRoom }) {
             }, 3000);
             return;
         }
-        onEnterRoom(room.room_code, room.role, room.name);
+        onEnterRoom(userID, room.id, room.role, room.name, room.room_code);
     };
 
     const handleRefreshRooms = async () =>{     
