@@ -22,9 +22,15 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 origins = [
+    "http://localhost",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
     "http://127.0.0.1:5500",
+    "http://localhost:5500",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "http://localhost:8000/",
+    "http://127.0.0.1:8000/",
 ]
 
 app.add_middleware(
@@ -127,6 +133,11 @@ class ResetPasswordConfirm(SQLModel):
     mail: str
     token: str
     new_password: str
+
+class Player(SQLModel):
+    userID: int
+    name: str
+
 
 
 # --- BAZA ---
@@ -313,6 +324,47 @@ def read_friend_rooms(userID: int):
         rooms = session.exec(select(Rooms).where(Rooms.players.like(f'%{userID}%'))).all()
         return rooms
 
+@app.get("/roomPlayers/")
+def read_roomPlayers(roomID: int):
+    with Session(engine) as session:
+        room = session.exec(select(Rooms).where(Rooms.roomID == roomID)).one()
+        stringPlayers = room.players;
+        players = stringPlayers.split(",")
+        playersWithData = []
+        for player in players:
+            if player =='':
+                pass
+            else:
+                playerData = session.exec(select(Users).where(Users.userID == player)).one()
+                playersWithData.append({"id": player, "name": playerData.login})
+
+
+        return playersWithData
+    pass
+
+@app.delete("/roomPlayers/")
+def kick_player(userID: int, roomID: int):
+    with Session(engine) as session:
+        room = session.exec(select(Rooms).where(Rooms.roomID == roomID)).one()
+        stringPlayers = room.players;
+        players = stringPlayers.split(",")
+        players.pop(0)
+        players = filter(lambda i: not userID, players)
+        room.players = ','.join(map(str,players))
+        session.add(room)
+        session.commit()
+        session.refresh(room)
+
+@app.get("/roomPlayers/gm/")
+def get_gm(roomID):
+    with Session(engine) as session:
+        room = session.exec(select(Rooms).where(Rooms.roomID == roomID)).one()
+
+        gmID = room.userID
+
+        gm = session.exec(select(Users).where(Users.userID == gmID)).one()
+
+        return {"id": gm.userID, "name": gm.login};
 
 # SALT added to password
 SALT = "fishnet"

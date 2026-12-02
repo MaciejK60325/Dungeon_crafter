@@ -130,8 +130,8 @@ function App() {
     setMessage({ text: 'Logged out successfully', type: 'success' });
   };
 
-  const handleEnterRoom = (roomId, role, roomName) => {
-    setActiveRoom({ roomId, role, roomName });
+  const handleEnterRoom = (userId, roomId, role, roomName, roomCode) => {
+    setActiveRoom({userId, roomId, role, roomName, roomCode });
   };
 
   const handleLeaveRoom = () => {
@@ -141,10 +141,12 @@ function App() {
   if (isLoggedIn && activeRoom) {
     return (
       <Battlemap
+        userId={activeRoom.userId}
         roomId={activeRoom.roomId}
         role={activeRoom.role}
         roomName={activeRoom.roomName}
         username={username}
+        roomCode={activeRoom.roomCode}
         onLeave={handleLeaveRoom}
       />
     );
