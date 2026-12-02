@@ -96,6 +96,7 @@ button:hover {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+<<<<<<< HEAD
 
 .container input {
   width: 100%;
@@ -123,3 +124,5 @@ button:hover {
 .container button:hover {
   background-color: #9965f4;
 }
+=======
+>>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025

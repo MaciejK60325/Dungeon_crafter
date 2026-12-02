@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useState, useEffect } from 'react';
 import './App.css';
 import Dashboard from './Dashboard';
@@ -16,6 +17,19 @@ function App() {
       return null;
     }
   });
+=======
+import { useState } from 'react'
+import './App.css'
+import Dashboard from './Dashboard'
+import Battlemap from './Battlemap'
+
+function App() {
+  const [isLogin, setIsLogin] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState('');
+  const [activeRoom, setActiveRoom] = useState(null);
+  const [userID, setUserID] = useState('');
+>>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -23,14 +37,21 @@ function App() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [message, setMessage] = useState({ text: '', type: '' });
 
+<<<<<<< HEAD
   const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [stepReset, setStepReset] = useState(1);
+=======
+  // Forgot Password Flow States
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
+  const [stepReset, setStepReset] = useState(1); // 1: Send Request, 2: Enter Token & New Pass
+>>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
   const [resetMail, setResetMail] = useState('');
   const [resetToken, setResetToken] = useState('');
   const [newPassword, setNewPassword] = useState('');
 
   const API_URL = "http://127.0.0.1:8000";
 
+<<<<<<< HEAD
   useEffect(() => {
     localStorage.setItem('dc_isLoggedIn', String(isLoggedIn));
     localStorage.setItem('dc_user', user);
@@ -45,6 +66,8 @@ function App() {
     }
   }, [activeRoom]);
 
+=======
+>>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (isLogin) {
@@ -56,7 +79,11 @@ function App() {
 
   const handleLogin = async () => {
     try {
+<<<<<<< HEAD
       const res = await fetch(`${API_URL}/login/?login=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`, {
+=======
+      const res = await fetch(`${API_URL}/login/?login=${username}&password=${password}`, {
+>>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
         method: "POST",
       });
       const data = await res.json();
@@ -146,6 +173,7 @@ function App() {
   const handleLogout = () => {
     setIsLoggedIn(false);
     setUser('');
+<<<<<<< HEAD
     setUserID('');
     setActiveRoom(null);
     localStorage.removeItem('dc_isLoggedIn');
@@ -159,6 +187,14 @@ function App() {
 
   const handleEnterRoom = (roomId, role, roomName) => {
     setActiveRoom({ roomId, role, roomName });
+=======
+    setActiveRoom(null);
+    setMessage({ text: 'Logged out successfully', type: 'success' });
+  };
+
+  const handleEnterRoom = (userId, roomId, role, roomName, roomCode) => {
+    setActiveRoom({userId, roomId, role, roomName, roomCode });
+>>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
   };
 
   const handleLeaveRoom = () => {
@@ -168,10 +204,19 @@ function App() {
   if (isLoggedIn && activeRoom) {
     return (
       <Battlemap
+<<<<<<< HEAD
         roomId={activeRoom.roomId}
         role={activeRoom.role}
         roomName={activeRoom.roomName}
         username={user || username}
+=======
+        userId={activeRoom.userId}
+        roomId={activeRoom.roomId}
+        role={activeRoom.role}
+        roomName={activeRoom.roomName}
+        username={username}
+        roomCode={activeRoom.roomCode}
+>>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
         onLeave={handleLeaveRoom}
       />
     );

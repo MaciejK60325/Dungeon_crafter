@@ -618,6 +618,7 @@ body {
 .cancel-btn:hover {
   background-color: #ff6b6b;
   color: #121212;
+<<<<<<< HEAD
 }
 
 .delete-room-btn {
@@ -699,4 +700,6 @@ body {
 .eye-btn::after {
   display: none !important;
   content: none !important;
+=======
+>>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
 }
