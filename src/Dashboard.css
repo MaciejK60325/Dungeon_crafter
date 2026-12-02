@@ -618,4 +618,88 @@ body {
 .cancel-btn:hover {
   background-color: #ff6b6b;
   color: #121212;
+<<<<<<< HEAD
+}
+
+.delete-room-btn {
+  width: 24px !important;
+  height: 24px !important;
+  margin-top: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eye-btn {
+  width: 24px !important;
+  height: 20px !important;
+  margin-top: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 4px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eye-btn::before,
+.eye-btn::after {
+  display: none !important;
+}
+
+.delete-room-btn {
+  position: absolute !important;
+  top: 12px !important;
+  right: 12px !important;
+  width: 26px !important;
+  height: 26px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #ff6b6b !important;
+  border-radius: 4px !important;
+  background-color: rgba(255, 107, 107, 0.12) !important;
+  color: #ff6b6b !important;
+  font-size: 14px !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+}
+
+.delete-room-btn::before,
+.delete-room-btn::after {
+  display: none !important;
+  content: none !important;
+}
+
+.delete-room-btn:hover {
+  background-color: #ff6b6b !important;
+  color: #121212 !important;
+}
+
+.eye-btn {
+  width: 28px !important;
+  height: 22px !important;
+  margin: 0 0 0 4px !important;
+  padding: 0 !important;
+  border: 1px solid var(--color-accent) !important;
+  border-radius: 4px !important;
+  background-color: var(--color-accent-dim) !important;
+  color: var(--color-accent) !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+}
+
+.eye-btn::before,
+.eye-btn::after {
+  display: none !important;
+  content: none !important;
+=======
+>>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
 }
