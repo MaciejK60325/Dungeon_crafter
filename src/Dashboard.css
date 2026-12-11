@@ -7,7 +7,8 @@
   --bg-nav: #1a1a1a;
   --text-primary: #e0e0e0;
   --text-muted: #888;
-  --color-accent: #00ced1;      /* Cyan */
+  --color-accent: #00ced1;
+  /* Cyan */
   --color-accent-dim: rgba(0, 206, 209, 0.15);
   --color-border: #2d2d2d;
   --color-purple: #bb86fc;
@@ -20,7 +21,8 @@ body.light-theme,
   --bg-nav: #e5e5ea;
   --text-primary: #1c1c1e;
   --text-muted: #6e6e73;
-  --color-accent: #008080;      /* Darker Teal for readability */
+  --color-accent: #008080;
+  /* Darker Teal for readability */
   --color-accent-dim: rgba(0, 128, 128, 0.1);
   --color-border: #d2d2d7;
   --color-purple: #6200ee;
@@ -70,7 +72,8 @@ body {
   transition: color 0.2s;
 }
 
-.nav-left span:hover, .nav-left .active-tab {
+.nav-left span:hover,
+.nav-left .active-tab {
   color: var(--color-accent) !important;
   text-shadow: 0 0 8px var(--color-accent-dim);
 }
@@ -257,8 +260,10 @@ body {
   display: flex;
   flex-direction: column;
   gap: 15px;
-  height: fit-content !important; /* Prevents vertical explosion */
-  align-self: start;              /* Anchors card to its content size */
+  height: fit-content !important;
+  /* Prevents vertical explosion */
+  align-self: start;
+  /* Anchors card to its content size */
   transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background-color 0.3s;
 }
 
@@ -618,7 +623,6 @@ body {
 .cancel-btn:hover {
   background-color: #ff6b6b;
   color: #121212;
-<<<<<<< HEAD
 }
 
 .delete-room-btn {
@@ -700,6 +704,4 @@ body {
 .eye-btn::after {
   display: none !important;
   content: none !important;
-=======
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
 }

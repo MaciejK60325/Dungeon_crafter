@@ -22,11 +22,6 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 origins = [
-<<<<<<< HEAD
-    "http://127.0.0.1:5500",
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-=======
     "http://localhost",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
@@ -36,7 +31,6 @@ origins = [
     "http://127.0.0.1:5173",
     "http://localhost:8000/",
     "http://127.0.0.1:8000/",
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
 ]
 
 app.add_middleware(
@@ -140,14 +134,11 @@ class ResetPasswordConfirm(SQLModel):
     token: str
     new_password: str
 
-<<<<<<< HEAD
-=======
 class Player(SQLModel):
     userID: int
     name: str
 
 
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
 
 # --- BAZA ---
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -333,8 +324,6 @@ def read_friend_rooms(userID: int):
         rooms = session.exec(select(Rooms).where(Rooms.players.like(f'%{userID}%'))).all()
         return rooms
 
-<<<<<<< HEAD
-=======
 @app.get("/roomPlayers/")
 def read_roomPlayers(roomID: int):
     with Session(engine) as session:
@@ -376,7 +365,6 @@ def get_gm(roomID):
         gm = session.exec(select(Users).where(Users.userID == gmID)).one()
 
         return {"id": gm.userID, "name": gm.login};
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
 
 # SALT added to password
 SALT = "fishnet"

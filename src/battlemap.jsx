@@ -1,37 +1,24 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './Battlemap.css';
 
-<<<<<<< HEAD
-export default function Battlemap({ roomId, role, roomName, username, onLeave }) {
-=======
-export default function Battlemap({userId, roomId, role, roomName, username, roomCode, onLeave }) {
+export default function Battlemap({ userId, roomId, role, roomName, username, roomCode, onLeave }) {
     const API_URL = "http://127.0.0.1:8000";
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
     const GRID_SIZE = 60;
 
     const [tokensOnMap, setTokensOnMap] = useState([]);
     const [activeToolboxTab, setActiveToolboxTab] = useState('characters');
     const [draggedAsset, setDraggedAsset] = useState(null);
     const [draggedTokenId, setDraggedTokenId] = useState(null);
-<<<<<<< HEAD
     const [selectedTokenIds, setSelectedTokenIds] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
-
-    const [activeHeaderTab, setActiveHeaderTab] = useState('queue');
-=======
-    const [selectedTokenIds, setSelectedTokenIds] = useState([]); 
-    const [searchQuery, setSearchQuery] = useState('');
+    const [activeHeaderTab, setActiveHeaderTab] = useState(null);
 
     const [isPlayersMenuOpen, setIsPlayersMenuOpen] = useState(false);
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
     const [isCodeVisible, setIsCodeVisible] = useState(false);
     const [playersList, setPlayersList] = useState([]);
     const [playerToKick, setPlayerToKick] = useState(null);
     const [copyNotification, setCopyNotification] = useState(false);
-<<<<<<< HEAD
-=======
     const [gameMaster, setGameMaster] = useState({})
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
 
     const [isManagerOpen, setIsManagerOpen] = useState(false);
     const [managerTab, setManagerTab] = useState('all');
@@ -45,7 +32,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
     const [selectionStart, setSelectionStart] = useState({ x: 0, y: 0 });
     const [selectionBox, setSelectionBox] = useState(null);
 
-<<<<<<< HEAD
     const [diceHistory, setDiceHistory] = useState([]);
 
     const [activeTurnId, setActiveTurnId] = useState(null);
@@ -212,36 +198,14 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
         }));
     };
 
-    const handleCanvasMouseDown = (e) => {
-        e.preventDefault();
-=======
-    // --- Kostka ---
-    const [diceHistory, setDiceHistory] = useState([])
-    const [isDiceMenuOpen, setIsDiceMenuOpen] = useState(false);
-
-
-    // --- NARZĘDZIA, PINGI I MGŁA WOJNY ---
-    const [pings, setPings] = useState([]); 
-    const [activeTool, setActiveTool] = useState('select'); // 'select' | 'fog' | 'ping'
-    const [revealedCells, setRevealedCells] = useState(new Set()); // zestaw odkrytych kafelków "x,y"
-
-    const [customAssets, setCustomAssets] = useState([
-        { id: 'a1', name: 'Warrior', url: 'https://via.placeholder.com/150', category: 'characters', isFavorite: true },
-        { id: 'a2', name: 'Mage', url: 'https://via.placeholder.com/150', category: 'characters', isFavorite: false },
-        { id: 'a3', name: 'Fireball', url: 'https://via.placeholder.com/150', category: 'attachments', isFavorite: true },
-        { id: 'a4', name: 'Dungeon Floor', url: 'https://via.placeholder.com/150', category: 'maps', isFavorite: false },
-    ]);
-
     useEffect(() => {
         getGameMaster();
 
         handleRefreshPlayerList()
     }, [username, role]);
 
-    const getGameMaster = async ()=>
-    {
-        try
-        {
+    const getGameMaster = async () => {
+        try {
             const res = await fetch(`${API_URL}/roomPlayers/gm/?roomID=${roomId}`, {
                 method: "GET"
             });
@@ -249,17 +213,16 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
 
             console.log(data);
 
-            const gmName = (role=="GM")?`${data.name} (ty)`:data.name;
-            setGameMaster({id: data.id, name: gmName, role: 'GM', active: true, isOwner: true})
+            const gmName = (role == "GM") ? `${data.name} (ty)` : data.name;
+            setGameMaster({ id: data.id, name: gmName, role: 'GM', active: true, isOwner: true })
         }
-        catch(err)
-        {
+        catch (err) {
             console.error(err)
         }
     }
 
     const handleRefreshPlayerList = async (e) => {
-        try{
+        try {
             setPlayersList([gameMaster]);
 
             console.log(roomId)
@@ -267,44 +230,33 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                 method: "GET"
             });
             const data = await res.json()
-            
-            for(const player in data)
-            {
-                const playerName = (data[player].id == userId)?  data[player].name+" (ty)" : data[player].name;
-                const player_d = {id: data[player].id, name:  playerName, isOwner: false};
-                setPlayersList(prev=>[...prev, player_d])
+
+            for (const player in data) {
+                const playerName = (data[player].id == userId) ? data[player].name + " (ty)" : data[player].name;
+                const player_d = { id: data[player].id, name: playerName, isOwner: false };
+                setPlayersList(prev => [...prev, player_d])
             }
 
             console.log(data)
         }
-        catch(err)
-        {
+        catch (err) {
             console.error(err)
         }
 
     }
-    const handleOpenPlayerManu = async () =>{
+    const handleOpenPlayerMenu = async () => {
         handleRefreshPlayerList()
         setIsPlayersMenuOpen(!isPlayersMenuOpen)
     }
 
     const handleCanvasMouseDown = (e) => {
-        e.preventDefault(); 
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
+        e.preventDefault();
         if (e.target !== canvasRef.current && activeTool === 'select') return;
 
         const rect = canvasRef.current.getBoundingClientRect();
         const startX = (e.clientX - rect.left) / zoom;
         const startY = (e.clientY - rect.top) / zoom;
 
-<<<<<<< HEAD
-        if (activeTool === 'ping') {
-            const newPing = { id: Date.now(), x: startX, y: startY };
-            setPings([newPing]);
-            setTimeout(() => {
-                setPings([]);
-            }, 1000);
-=======
         // OBSŁUGA PINGU (Tylko pojedynczy ping zamiast duplikacji)
         if (activeTool === 'ping') {
             const newPing = { id: Date.now(), x: startX, y: startY };
@@ -312,18 +264,13 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
             setTimeout(() => {
                 setPings([]);
             }, 1000); // Trwa równe 1 sekundę zgodnie z animacją CSS
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
             return;
         }
 
         setIsSelecting(true);
         setSelectionStart({ x: startX, y: startY });
         setSelectionBox({ x: startX, y: startY, width: 0, height: 0 });
-<<<<<<< HEAD
 
-=======
-        
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
         if (activeTool === 'select') {
             setSelectedTokenIds([]);
         }
@@ -345,10 +292,7 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
 
     const handleCanvasMouseUp = () => {
         if (isSelecting && selectionBox) {
-<<<<<<< HEAD
-=======
             // 1. ZAZNACZANIE TOKENÓW
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
             if (activeTool === 'select') {
                 const newSelection = tokensOnMap.filter(t => {
                     const tokenRight = t.x + (GRID_SIZE * (t.size || 1));
@@ -363,10 +307,7 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                 setSelectedTokenIds(newSelection);
             }
 
-<<<<<<< HEAD
-=======
             // 2. OBSZAROWA MGŁA WOJNY
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
             if (activeTool === 'fog' && role === 'GM') {
                 const startCellX = Math.floor(selectionBox.x / GRID_SIZE);
                 const startCellY = Math.floor(selectionBox.y / GRID_SIZE);
@@ -416,7 +357,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
         }
     };
 
-<<<<<<< HEAD
     const spawnAssetAt = (asset, snapX, snapY) => {
         const activePlayers = playersList.filter(p => p.active);
         const existingHumanCount = tokensOnMap.filter(t => t.kind === 'human').length;
@@ -473,20 +413,13 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
         setIsManagerOpen(false);
     };
 
-=======
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
     const handleGridDrop = (e) => {
         e.preventDefault();
         const rect = canvasRef.current.getBoundingClientRect();
         const dropX = (e.clientX - rect.left) / zoom;
         const dropY = (e.clientY - rect.top) / zoom;
-<<<<<<< HEAD
         const snapX = Math.max(0, Math.floor(dropX / GRID_SIZE) * GRID_SIZE);
         const snapY = Math.max(0, Math.floor(dropY / GRID_SIZE) * GRID_SIZE);
-=======
-        const snapX = Math.floor(dropX / GRID_SIZE) * GRID_SIZE;
-        const snapY = Math.floor(dropY / GRID_SIZE) * GRID_SIZE;
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
 
         if (draggedTokenId) {
             const draggedToken = tokensOnMap.find(t => t.id === draggedTokenId);
@@ -496,11 +429,7 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
 
                 if (selectedTokenIds.includes(draggedTokenId)) {
                     setTokensOnMap(prev => prev.map(t =>
-<<<<<<< HEAD
                         selectedTokenIds.includes(t.id) ? { ...t, x: Math.max(0, t.x + deltaX), y: Math.max(0, t.y + deltaY) } : t
-=======
-                        selectedTokenIds.includes(t.id) ? { ...t, x: t.x + deltaX, y: t.y + deltaY } : t
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                     ));
                 } else {
                     setTokensOnMap(prev => prev.map(t =>
@@ -510,9 +439,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
             }
             setDraggedTokenId(null);
         } else if (draggedAsset) {
-<<<<<<< HEAD
-            spawnAssetAt(draggedAsset, snapX, snapY);
-=======
             setTokensOnMap(prev => [...prev, {
                 ...draggedAsset,
                 id: Date.now().toString(),
@@ -521,12 +447,10 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                 size: 1,
                 isLocked: false
             }]);
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
             setDraggedAsset(null);
         }
     };
 
-<<<<<<< HEAD
     const moveTokenByStep = (tokenId, dxCells, dyCells, e) => {
         if (e) e.stopPropagation();
         setTokensOnMap(prev => prev.map(t => {
@@ -653,52 +577,34 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
         ]);
     };
 
-=======
-    const handleRemoveTokenFromGrid = (id) => { if (typeof setTokensOnMap === 'function') setTokensOnMap(prev => prev.filter(t => t.id !== id)); };
-    const handleAssetImport = (e, cat) => { };
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
     const toggleFavorite = (id, e) => {
         if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
         setCustomAssets(prev => prev.map(a => a.id === id ? { ...a, isFavorite: !a.isFavorite } : a));
     };
 
-<<<<<<< HEAD
-    const confirmKickPlayer = () => {
-        if (playerToKick) {
-            pushLog(`Kicked ${playerToKick.name} from room`);
-            setPlayersList(prev => prev.filter(p => p.id !== playerToKick.id));
-            setPlayerToKick(null);
-        }
-    };
-
-    const copyRoomCode = () => {
-        navigator.clipboard.writeText(roomId || '');
-=======
     const confirmKickPlayer = async (e) => {
-        if (!playerToKick) {return}
+        if (!playerToKick) { return }
         e.preventDefault();
 
-        try{
+        try {
             const res = await fetch(`${API_URL}/roomPlayers/?userID=${playerToKick.id}&roomID=${roomId}`, {
                 method: 'DELETE',
             });
             const data = await res.json()
-            
+
         }
-        catch(err)
-        {
+        catch (err) {
             console.error(err)
         }
         setPlayersList(prev => prev.filter(p => p.id !== playerToKick.id));
         handleRefreshPlayerList()
 
-        
+
         setPlayerToKick(null);
     };
 
     const copyRoomCode = () => {
         navigator.clipboard.writeText(roomCode || '');
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
         setCopyNotification(true);
         setTimeout(() => {
             setCopyNotification(false);
@@ -714,7 +620,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
         return matchesTab && matchesFav && matchesSearch;
     }) : [];
 
-<<<<<<< HEAD
     const rollADice = (type) => {
         const roll = Math.floor(Math.random() * type) + 1;
         const dice = { value: roll, d: type };
@@ -754,53 +659,14 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                             </button>
 
                             {activeHeaderTab === 'players' && (
-=======
-    const rollADice = (type) =>{
-        const roll = Math.floor(Math.random()*type)+1;
-        const dice = {"value": roll, "d": type}
-        setDiceHistory(prev => [...prev, dice]);
-        console.log(dice);
-    };
-
-    return (
-        <div className="room-workspace" onClick={() => {
-            setSelectedTokenIds([]);
-            setIsPlayersMenuOpen(false);
-        }} onContextMenu={(e) => e.preventDefault()}>
-            <div className="vtt-header">
-                <div className="vtt-header-left">
-                    <div className="vtt-header-icons-group">
-                        <div className="vtt-player-profile-node" onClick={(e) => { e.stopPropagation(); }} title="Player Profile Settings">
-                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                        </div>
-
-                        <div className="vtt-session-management-container" onClick={(e) => e.stopPropagation()}>
-                            <button
-                                type="button"
-                                className={`vtt-players-toggle-btn ${isPlayersMenuOpen ? 'active' : ''}`}
-                                onClick={() => handleOpenPlayerManu()}
-                                title="Manage Room & Players"
-                            >
-                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                            </button>
-
-                            {isPlayersMenuOpen && (
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                                 <div className="vtt-players-dropdown-card">
                                     <div className="dropdown-section">
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                                             <label className="section-micro-title" style={{ margin: 0 }}>ROOM CODE</label>
-<<<<<<< HEAD
-                                            <span style={{ fontSize: '11px', color: '#4caf50', background: 'rgba(76, 175, 80, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>● Open</span>
-                                        </div>
-                                        <div className="room-code-share-row">
-                                            <span className="room-code-text" onClick={copyRoomCode} style={{ cursor: 'pointer' }} title="Click to copy">{isCodeVisible ? roomId : "••••••"}</span>
-=======
                                             <span style={{ fontSize: '11px', color: '#4caf50', background: 'rgba(76, 175, 80, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>● Otwarty</span>
                                         </div>
                                         <div className="room-code-share-row">
                                             <span className="room-code-text" onClick={copyRoomCode} style={{ cursor: 'pointer' }} title="Click to copy">{isCodeVisible ? roomCode : "••••••"}</span>
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                                             <div className="room-code-actions">
                                                 <button type="button" className="visibility-toggle-btn" onClick={() => setIsCodeVisible(!isCodeVisible)}>👁</button>
                                                 <button type="button" className="copy-code-btn" onClick={copyRoomCode}>Copy</button>
@@ -812,23 +678,13 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                                             <div key={player?.id || Math.random()} className="player-list-item-row">
                                                 <div className="player-info-meta">
                                                     <span className={`status-dot ${player?.active ? 'online' : ''}`}></span>
-<<<<<<< HEAD
-                                                    <span className="player-name-string">{player?.name || 'Unknown player'}</span>
+                                                    <span className="player-name-string">{player?.name || 'Nieznany gracz'}</span>
                                                 </div>
                                                 <span className="player-role-pill">{player?.role || 'Player'}</span>
                                                 {role === 'GM' && !player?.isOwner && (
                                                     <button
                                                         type="button"
                                                         className="player-kick-action-btn"
-=======
-                                                    <span className="player-name-string">{player?.name || 'Nieznany gracz'}</span>
-                                                </div>
-                                                <span className="player-role-pill">{player?.role || 'Player'}</span>
-                                                {role === 'GM' && !player?.isOwner && (
-                                                    <button 
-                                                        type="button" 
-                                                        className="player-kick-action-btn" 
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             setPlayerToKick(player);
@@ -843,7 +699,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                                 </div>
                             )}
                         </div>
-<<<<<<< HEAD
 
                         <div>
                             <button
@@ -855,18 +710,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                                 🎲
                             </button>
                             {activeHeaderTab === 'dice' && (
-=======
-                        <div onClick={(e) => e.stopPropagation()}>
-                            <button
-                                type="button"
-                                className={`vtt-players-toggle-btn ${isDiceMenuOpen ? 'active' : ''}`}
-                                onClick={() => setIsDiceMenuOpen(!isDiceMenuOpen)}
-                                title="Manage Dice"
-                            >
-                                🎲
-                            </button>
-                            {isDiceMenuOpen && (
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                                 <div className="vtt-players-dropdown-card">
                                     <div className="room-code-share-row">
                                         <button type="button" className="visibility-toggle-btn" onClick={() => rollADice(4)}>d4</button>
@@ -875,7 +718,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                                         <button type="button" className="visibility-toggle-btn" onClick={() => rollADice(12)}>d12</button>
                                         <button type="button" className="visibility-toggle-btn" onClick={() => rollADice(20)}>d20</button>
                                     </div>
-<<<<<<< HEAD
                                     <div style={{ height: '150px', overflow: 'auto' }}>
                                         {Array.isArray(diceHistory) && diceHistory.map((dice, idx) => (
                                             <div key={idx}>
@@ -907,22 +749,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                     </div>
 
                     <span className="vtt-session-title">Session: <strong>{roomName || 'None'}</strong> <span className="vtt-role-tag">[{role || 'None'}]</span></span>
-=======
-                                    <div style={{height: '150px', overflow: 'auto'}}>
-                                        {Array.isArray(diceHistory) && diceHistory.map(dice => (
-                                            <div key={Math.random()}>
-                                                rolled <span style={{color: 'cyan'}}>{dice['value']}</span> with <span style={{color: 'cyan'}}>d{dice['d']}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                    <span className="vtt-session-title">Sesja: <strong>{roomName || 'Brak'}</strong> <span className="vtt-role-tag">[{role || 'Brak'}]</span></span>
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                 </div>
                 <button type="button" className="leave-btn" onClick={onLeave}>Leave Room</button>
             </div>
@@ -938,42 +764,25 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                         onMouseMove={handleCanvasMouseMove}
                         onMouseUp={handleCanvasMouseUp}
                         onMouseLeave={handleCanvasMouseUp}
-<<<<<<< HEAD
                         style={{
                             backgroundSize: `${GRID_SIZE}px ${GRID_SIZE}px`,
                             transform: `scale(${zoom})`,
                             transformOrigin: 'top left',
                             width: '10000px',
-=======
-                        style={{ 
-                            backgroundSize: `${GRID_SIZE}px ${GRID_SIZE}px`,
-                            transform: `scale(${zoom})`,
-                            transformOrigin: 'top left',
-                            width: '10000px', 
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                             height: '10000px',
                             cursor: activeTool === 'ping' ? 'crosshair' : (activeTool === 'fog' ? 'crosshair' : (isSelecting ? 'crosshair' : 'default')),
                             position: 'relative'
                         }}
                     >
-<<<<<<< HEAD
-                        {Array.from({ length: 40 }).map((_, rx) =>
-=======
                         {/* WIZUALIZACJA MGŁY WOJNY */}
-                        {Array.from({ length: 40 }).map((_, rx) => 
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
+                        {Array.from({ length: 40 }).map((_, rx) =>
                             Array.from({ length: 40 }).map((_, ry) => {
                                 const cellKey = `${rx},${ry}`;
                                 const isRevealed = revealedCells.has(cellKey);
                                 if (isRevealed) return null;
                                 return (
-<<<<<<< HEAD
                                     <div
                                         key={cellKey}
-=======
-                                    <div 
-                                        key={cellKey} 
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                                         style={{
                                             position: 'absolute',
                                             left: `${rx * GRID_SIZE}px`,
@@ -990,10 +799,7 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                             })
                         )}
 
-<<<<<<< HEAD
-=======
                         {/* WIZUALIZACJA PINGÓW (Naprawiona animacja pojedynczego pingu) */}
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                         {pings.map(ping => (
                             <div key={ping.id} style={{
                                 position: 'absolute',
@@ -1010,10 +816,7 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                             }} />
                         ))}
 
-<<<<<<< HEAD
-=======
                         {/* PROSTOKĄT ZAZNACZANIA */}
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                         {isSelecting && selectionBox && (
                             <div style={{
                                 position: 'absolute',
@@ -1028,7 +831,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                             }} />
                         )}
 
-<<<<<<< HEAD
                         {Array.isArray(tokensOnMap) && tokensOnMap.map(token => {
                             const isSelected = selectedTokenIds.includes(token.id);
                             const isCurrentTurn = token.id === activeTurnTokenId && !token.isDead;
@@ -1165,34 +967,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                                         </div>
                                     )}
 
-=======
-                        {Array.isArray(tokensOnMap) && tokensOnMap.map(token => (
-                            <div
-                                key={token.id}
-                                draggable={!token.isLocked && activeTool === 'select'}
-                                onDragStart={() => !token.isLocked && activeTool === 'select' && setDraggedTokenId(token.id)}
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    if (activeTool !== 'select') return;
-                                    if (e.shiftKey) {
-                                        setSelectedTokenIds(prev => prev.includes(token.id) ? prev.filter(id => id !== token.id) : [...prev, token.id]);
-                                    } else {
-                                        setSelectedTokenIds([token.id]);
-                                    }
-                                }}
-                                className={`vtt-map-token ${selectedTokenIds.includes(token.id) ? 'selected' : ''}`}
-                                style={{
-                                    left: `${token.x}px`,
-                                    top: `${token.y}px`,
-                                    width: `${(GRID_SIZE * (token.size || 1)) - 4}px`,
-                                    height: `${(GRID_SIZE * (token.size || 1)) - 4}px`,
-                                    backgroundImage: `url(${token.url})`,
-                                    zIndex: 10,
-                                    outline: selectedTokenIds.includes(token.id) ? '3px solid #bb86fc' : 'none'
-                                }}
-                            >
-                                {!token.isLocked && (
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                                     <span
                                         className="vtt-token-delete-cross"
                                         onClick={(e) => {
@@ -1200,7 +974,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                                             handleRemoveTokenFromGrid(token.id);
                                         }}
                                     >×</span>
-<<<<<<< HEAD
                                 </div>
                             );
                         })}
@@ -1444,37 +1217,22 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                         className="vtt-toolbox-sidebar"
                         style={{ position: 'relative', zIndex: 20, flexShrink: 0, height: '100%', overflowX: 'hidden' }}
                     >
-=======
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {activeToolboxTab && (
-                    <div className="vtt-toolbox-sidebar" style={{ position: 'relative', zIndex: 20, flexShrink: 0, height: '100%' }}>
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                         <div className="vtt-sidebar-title-bar">
                             <h3>{(activeToolboxTab || '').toUpperCase()}</h3>
                             <button type="button" className="vtt-close-sidebar-btn" onClick={() => setActiveToolboxTab(null)}>×</button>
                         </div>
 
                         {activeToolboxTab === 'search' ? (
-<<<<<<< HEAD
                             <div
                                 className="vtt-sidebar-search-block"
                                 style={{ display: 'flex', flexDirection: 'column', height: 'calc(100% - 54px)', overflowX: 'hidden', padding: '12px', gap: '10px' }}
                             >
-=======
-                            <div className="vtt-sidebar-search-block">
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                                 <input
                                     type="text"
                                     className="vtt-sidebar-search-input"
                                     placeholder="Search active assets..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-<<<<<<< HEAD
                                     style={{ width: '100%', boxSizing: 'border-box' }}
                                 />
 
@@ -1525,28 +1283,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                             </div>
                         ) : (
                             <div className="vtt-sidebar-grid-scroll" style={{ overflowX: 'hidden' }}>
-=======
-                                />
-                                <div className="vtt-sidebar-grid-scroll">
-                                    <div className="vtt-assets-item-grid">
-                                        {displayAssets
-                                            .filter(a => a && a.name && a.name.toLowerCase().includes((searchQuery || '').toLowerCase()))
-                                            .map(asset => (
-                                                <div key={asset.id} draggable onDragStart={() => setDraggedAsset(asset)} className="vtt-asset-draggable-card">
-                                                    <div className="vtt-asset-img-circle" style={{ backgroundImage: asset.url ? `url(${asset.url})` : 'none' }}></div>
-                                                    <div className="vtt-asset-title-text">{asset.name}</div>
-                                                </div>
-                                            ))}
-                                    </div>
-                                </div>
-                            </div>
-                        ) : activeToolboxTab === 'notes' ? (
-                            <div className="vtt-sidebar-grid-scroll">
-                                <textarea className="vtt-sidebar-textarea" placeholder="Type room and campaign notes here..."></textarea>
-                            </div>
-                        ) : (
-                            <div className="vtt-sidebar-grid-scroll">
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                                 {displayAssets.length === 0 ? (
                                     <div className="vtt-empty-state">
                                         No items. <br />Add them via Global Manager.
@@ -1554,7 +1290,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                                 ) : (
                                     <div className="vtt-assets-item-grid">
                                         {displayAssets.map(asset => (
-<<<<<<< HEAD
                                             <div
                                                 key={asset.id}
                                                 draggable
@@ -1566,10 +1301,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                                                 <div className="vtt-asset-img-circle" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '26px', background: '#2b2b2b' }}>
                                                     {asset.icon || '🧑'}
                                                 </div>
-=======
-                                            <div key={asset.id} draggable onDragStart={() => setDraggedAsset(asset)} className="vtt-asset-draggable-card">
-                                                <div className="vtt-asset-img-circle" style={{ backgroundImage: asset.url ? `url(${asset.url})` : 'none' }}></div>
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                                                 <div className="vtt-asset-title-text">{asset.name}</div>
                                             </div>
                                         ))}
@@ -1608,27 +1339,16 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                             Are you sure you want to kick <strong>{playerToKick.name}</strong> from the room?
                         </p>
                         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-<<<<<<< HEAD
                             <button
                                 type="button"
-=======
-                            <button 
-                                type="button" 
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                                 onClick={() => setPlayerToKick(null)}
                                 style={{ padding: '8px 16px', background: '#333', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
                             >
                                 Cancel
                             </button>
-<<<<<<< HEAD
                             <button
-                                type="button"
-                                onClick={confirmKickPlayer}
-=======
-                            <button 
-                                type="submit" 
+                                type="submit"
                                 onClick={(e) => confirmKickPlayer(e)}
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                                 style={{ padding: '8px 16px', background: '#cf6679', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}
                             >
                                 Kick
@@ -1640,32 +1360,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
 
             <div style={{
                 position: 'absolute',
-<<<<<<< HEAD
-                bottom: '12px',
-                left: '12px',
-                display: 'flex',
-                flexDirection: 'row',
-                backgroundColor: '#1e1e1e',
-                borderRadius: '6px',
-                border: '1px solid #333',
-                zIndex: 100,
-                boxShadow: '0 3px 8px rgba(0,0,0,0.35)'
-            }}>
-                <button
-                    type="button"
-                    onClick={handleZoomOut}
-                    title="Zoom Out"
-                    style={{ background: 'transparent', border: 'none', borderRight: '1px solid #333', color: '#fff', fontSize: '14px', width: '28px', height: '28px', cursor: 'pointer', lineHeight: 1 }}
-                >-</button>
-                <button
-                    type="button"
-                    onClick={handleZoomIn}
-                    title="Zoom In"
-                    style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: '14px', width: '28px', height: '28px', cursor: 'pointer', lineHeight: 1 }}
-                >+</button>
-            </div>
-
-=======
                 bottom: '90px',
                 left: '20px',
                 display: 'flex',
@@ -1681,7 +1375,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
             </div>
 
             {/* KOMPAKTOWY PANEL IKON NARĘDZI (Z CZYSTYMI TOOLTIPAMI BEZ NAWIASÓW) */}
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
             <div style={{
                 position: 'absolute',
                 bottom: '90px',
@@ -1695,7 +1388,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                 zIndex: 100,
                 boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
             }}>
-<<<<<<< HEAD
                 <button
                     type="button"
                     onClick={() => setActiveTool('select')}
@@ -1710,29 +1402,12 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
-=======
-                <button 
-                    type="button" 
-                    onClick={() => setActiveTool('select')} 
-                    title="Wskaźnik"
-                    style={{ 
-                        background: activeTool === 'select' ? '#bb86fc' : 'transparent', 
-                        color: activeTool === 'select' ? '#000' : '#aaa', 
-                        border: 'none', 
-                        width: '36px', 
-                        height: '36px', 
-                        borderRadius: '4px', 
-                        cursor: 'pointer', 
-                        display: 'flex', 
-                        alignItems: 'center', 
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                         justifyContent: 'center',
                         fontSize: '16px'
                     }}
                 >
                     ↖
                 </button>
-<<<<<<< HEAD
                 <button
                     type="button"
                     onClick={() => setActiveTool('ping')}
@@ -1747,22 +1422,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
-=======
-                <button 
-                    type="button" 
-                    onClick={() => setActiveTool('ping')} 
-                    title="Ping"
-                    style={{ 
-                        background: activeTool === 'ping' ? '#bb86fc' : 'transparent', 
-                        color: activeTool === 'ping' ? '#000' : '#aaa', 
-                        border: 'none', 
-                        width: '36px', 
-                        height: '36px', 
-                        borderRadius: '4px', 
-                        cursor: 'pointer', 
-                        display: 'flex', 
-                        alignItems: 'center', 
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                         justifyContent: 'center',
                         fontSize: '16px'
                     }}
@@ -1770,7 +1429,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                     📍
                 </button>
                 {role === 'GM' && (
-<<<<<<< HEAD
                     <button
                         type="button"
                         onClick={() => setActiveTool('fog')}
@@ -1785,22 +1443,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
-=======
-                    <button 
-                        type="button" 
-                        onClick={() => setActiveTool('fog')} 
-                        title="Mgła Wojny"
-                        style={{ 
-                            background: activeTool === 'fog' ? '#bb86fc' : 'transparent', 
-                            color: activeTool === 'fog' ? '#000' : '#aaa', 
-                            border: 'none', 
-                            width: '36px', 
-                            height: '36px', 
-                            borderRadius: '4px', 
-                            cursor: 'pointer', 
-                            display: 'flex', 
-                            alignItems: 'center', 
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                             justifyContent: 'center',
                             fontSize: '16px'
                         }}
@@ -1818,10 +1460,7 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                                 <h4>CATEGORIES</h4>
                                 <button type="button" className={`modal-side-btn ${managerTab === 'all' ? 'active' : ''}`} onClick={() => setManagerTab('all')}>All Assets</button>
                                 <button type="button" className={`modal-side-btn ${managerTab === 'characters' ? 'active' : ''}`} onClick={() => setManagerTab('characters')}>Characters</button>
-<<<<<<< HEAD
                                 <button type="button" className={`modal-side-btn ${managerTab === 'enemies' ? 'active' : ''}`} onClick={() => setManagerTab('enemies')}>Enemies</button>
-=======
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                                 <button type="button" className={`modal-side-btn ${managerTab === 'attachments' ? 'active' : ''}`} onClick={() => setManagerTab('attachments')}>Attachments</button>
                                 <button type="button" className={`modal-side-btn ${managerTab === 'maps' ? 'active' : ''}`} onClick={() => setManagerTab('maps')}>Maps</button>
                             </div>
@@ -1863,7 +1502,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                                 ) : (
                                     <div className="vtt-modal-items-grid">
                                         {filteredManagerAssets.map(asset => (
-<<<<<<< HEAD
                                             <div key={asset.id} className="vtt-modal-asset-card" style={{ position: 'relative' }}>
                                                 <button
                                                     type="button"
@@ -1884,18 +1522,10 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                                                         color: asset.isFavorite ? '#ffd54f' : '#888',
                                                         cursor: 'pointer'
                                                     }}
-=======
-                                            <div key={asset.id} className="vtt-modal-asset-card">
-                                                <button
-                                                    type="button"
-                                                    className={`asset-fav-star-trigger ${asset.isFavorite ? 'is-fav' : ''}`}
-                                                    onClick={(e) => toggleFavorite(asset.id, e)}
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                                                 >
                                                     {asset.isFavorite ? '★' : '☆'}
                                                 </button>
 
-<<<<<<< HEAD
                                                 <div className="vtt-asset-img-circle large" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '34px', background: '#2b2b2b' }}>
                                                     {asset.icon || '🧑'}
                                                 </div>
@@ -1919,11 +1549,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                                                         Dock
                                                     </button>
                                                 </div>
-=======
-                                                <div className="vtt-asset-img-circle large" style={{ backgroundImage: asset.url ? `url(${asset.url})` : 'none' }}></div>
-                                                <div className="vtt-asset-title-text" style={{ fontWeight: 'bold', color: '#fff' }}>{asset.name}</div>
-                                                <span className="vtt-manager-tag">{asset.category}</span>
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                                             </div>
                                         ))}
                                     </div>
@@ -1936,7 +1561,6 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
 
             <div className="vtt-bottom-dock">
                 <button type="button" onClick={() => setActiveToolboxTab(activeToolboxTab === 'maps' ? null : 'maps')} className={`vtt-dock-icon-btn ${activeToolboxTab === 'maps' ? 'active' : ''}`}>
-<<<<<<< HEAD
                     <span>🗺️</span>
                     <span>Maps</span>
                 </button>
@@ -1962,32 +1586,10 @@ export default function Battlemap({userId, roomId, role, roomName, username, roo
                 </button>
                 <button type="button" onClick={() => setIsManagerOpen(true)} className={`vtt-dock-icon-btn ${isManagerOpen ? 'active' : ''}`}>
                     <span>🗃️</span>
-=======
-                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2" fill="none"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-                    <span>Maps</span>
-                </button>
-                <button type="button" onClick={() => setActiveToolboxTab(activeToolboxTab === 'attachments' ? null : 'attachments')} className={`vtt-dock-icon-btn ${activeToolboxTab === 'attachments' ? 'active' : ''}`}>
-                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2" fill="none"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                    <span>Attachments</span>
-                </button>
-                <button type="button" onClick={() => setActiveToolboxTab(activeToolboxTab === 'characters' ? null : 'characters')} className={`vtt-dock-icon-btn ${activeToolboxTab === 'characters' ? 'active' : ''}`}>
-                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
-                    <span>Characters</span>
-                </button>
-                <button type="button" onClick={() => setActiveToolboxTab(activeToolboxTab === 'notes' ? null : 'notes')} className={`vtt-dock-icon-btn ${activeToolboxTab === 'notes' ? 'active' : ''}`}>
-                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line></svg>
-                    <span>Notes</span>
-                </button>
-                <button type="button" onClick={() => setActiveToolboxTab(activeToolboxTab === 'search' ? null : 'search')} className={`vtt-dock-icon-btn ${activeToolboxTab === 'search' ? 'active' : ''}`}>
-                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <span>Search</span>
-                </button>
-                <button type="button" onClick={() => setIsManagerOpen(true)} className={`vtt-dock-icon-btn ${isManagerOpen ? 'active' : ''}`}>
-                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2" fill="none"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
                     <span>Manager</span>
                 </button>
             </div>
         </div>
     );
+
 }

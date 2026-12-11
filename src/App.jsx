@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { useState, useEffect } from 'react';
 import './App.css';
 import Dashboard from './Dashboard';
@@ -17,19 +16,6 @@ function App() {
       return null;
     }
   });
-=======
-import { useState } from 'react'
-import './App.css'
-import Dashboard from './Dashboard'
-import Battlemap from './Battlemap'
-
-function App() {
-  const [isLogin, setIsLogin] = useState(true);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [user, setUser] = useState('');
-  const [activeRoom, setActiveRoom] = useState(null);
-  const [userID, setUserID] = useState('');
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -37,21 +23,15 @@ function App() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [message, setMessage] = useState({ text: '', type: '' });
 
-<<<<<<< HEAD
-  const [isForgotPassword, setIsForgotPassword] = useState(false);
-  const [stepReset, setStepReset] = useState(1);
-=======
   // Forgot Password Flow States
   const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [stepReset, setStepReset] = useState(1); // 1: Send Request, 2: Enter Token & New Pass
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
   const [resetMail, setResetMail] = useState('');
   const [resetToken, setResetToken] = useState('');
   const [newPassword, setNewPassword] = useState('');
 
   const API_URL = "http://127.0.0.1:8000";
 
-<<<<<<< HEAD
   useEffect(() => {
     localStorage.setItem('dc_isLoggedIn', String(isLoggedIn));
     localStorage.setItem('dc_user', user);
@@ -66,8 +46,6 @@ function App() {
     }
   }, [activeRoom]);
 
-=======
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (isLogin) {
@@ -79,11 +57,7 @@ function App() {
 
   const handleLogin = async () => {
     try {
-<<<<<<< HEAD
       const res = await fetch(`${API_URL}/login/?login=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`, {
-=======
-      const res = await fetch(`${API_URL}/login/?login=${username}&password=${password}`, {
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
         method: "POST",
       });
       const data = await res.json();
@@ -173,7 +147,6 @@ function App() {
   const handleLogout = () => {
     setIsLoggedIn(false);
     setUser('');
-<<<<<<< HEAD
     setUserID('');
     setActiveRoom(null);
     localStorage.removeItem('dc_isLoggedIn');
@@ -185,18 +158,9 @@ function App() {
     setMessage({ text: 'Logged out successfully', type: 'success' });
   };
 
-  const handleEnterRoom = (roomId, role, roomName) => {
-    setActiveRoom({ roomId, role, roomName });
-=======
-    setActiveRoom(null);
-    setMessage({ text: 'Logged out successfully', type: 'success' });
-  };
-
   const handleEnterRoom = (userId, roomId, role, roomName, roomCode) => {
-    setActiveRoom({userId, roomId, role, roomName, roomCode });
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
+    setActiveRoom({ userId, roomId, role, roomName, roomCode });
   };
-
   const handleLeaveRoom = () => {
     setActiveRoom(null);
   };
@@ -204,19 +168,12 @@ function App() {
   if (isLoggedIn && activeRoom) {
     return (
       <Battlemap
-<<<<<<< HEAD
-        roomId={activeRoom.roomId}
-        role={activeRoom.role}
-        roomName={activeRoom.roomName}
-        username={user || username}
-=======
         userId={activeRoom.userId}
         roomId={activeRoom.roomId}
         role={activeRoom.role}
         roomName={activeRoom.roomName}
         username={username}
         roomCode={activeRoom.roomCode}
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
         onLeave={handleLeaveRoom}
       />
     );
@@ -238,16 +195,16 @@ function App() {
       <div className="card">
         <h1>Dungeon Crafter</h1>
         <h2>{isForgotPassword ? 'Reset Password' : (isLogin ? 'Login' : 'Registration')}</h2>
-        
+
         {!isForgotPassword ? (
           <form onSubmit={handleSubmit}>
             <input type="text" placeholder="Username / Nickname" value={username} onChange={(e) => setUsername(e.target.value)} required />
             {!isLogin && <input type="email" placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} required />}
             <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             {!isLogin && <input type="password" placeholder="Confirm password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />}
-            
+
             {message.text && <div className={`message ${message.type}`} style={{ color: message.type === 'error' ? 'red' : 'green', margin: '10px 0' }}>{message.text}</div>}
-            
+
             <button type="submit">{isLogin ? 'Sign In' : 'Create Account'}</button>
           </form>
         ) : (
@@ -255,18 +212,18 @@ function App() {
             <form onSubmit={handleRequestReset}>
               <input type="text" placeholder="Your Username" value={username} onChange={(e) => setUsername(e.target.value)} required />
               <input type="email" placeholder="Your Account Email" value={resetMail} onChange={(e) => setResetMail(e.target.value)} required />
-              
+
               {message.text && <div className={`message ${message.type}`} style={{ color: message.type === 'error' ? 'red' : 'green', margin: '10px 0' }}>{message.text}</div>}
-              
+
               <button type="submit">Send Reset Code</button>
             </form>
           ) : (
             <form onSubmit={handleConfirmReset}>
               <input type="text" placeholder="Enter 6-digit Code" value={resetToken} onChange={(e) => setResetToken(e.target.value)} required />
               <input type="password" placeholder="New Password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
-              
+
               {message.text && <div className={`message ${message.type}`} style={{ color: message.type === 'error' ? 'red' : 'green', margin: '10px 0' }}>{message.text}</div>}
-              
+
               <button type="submit">Confirm New Password</button>
             </form>
           )

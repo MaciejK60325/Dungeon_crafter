@@ -133,11 +133,7 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
             }, 3000);
             return;
         }
-<<<<<<< HEAD
-        onEnterRoom(room.room_code, room.role, room.name);
-=======
         onEnterRoom(userID, room.id, room.role, room.name, room.room_code);
->>>>>>> 93a7e406c70926b6ef699c5b5653220441ae0025
     };
 
     const handleRefreshRooms = async () => {
@@ -154,7 +150,7 @@ export default function Dashboard({ userID, username, onLogout, onEnterRoom }) {
                 for (const room in data) {
                     const t = data[room].tags.split(",")
 
-                    const i_url = defaultRoomImage
+                    let i_url = defaultRoomImage
                     if (data[room].img != defaultRoomImage && data[room].img != null)
                         i_url = URL.createObjectURL(data[room].img)
 
