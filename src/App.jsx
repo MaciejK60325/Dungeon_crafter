@@ -1,14 +1,21 @@
-import { useState } from 'react'
-import './App.css'
-import Dashboard from './Dashboard'
-import Battlemap from './Battlemap'
+import { useState, useEffect } from 'react';
+import './App.css';
+import Dashboard from './Dashboard';
+import Battlemap from './Battlemap';
 
 function App() {
   const [isLogin, setIsLogin] = useState(true);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [user, setUser] = useState('');
-  const [activeRoom, setActiveRoom] = useState(null);
-  const [userID, setUserID] = useState('');
+  const [isLoggedIn, setIsLoggedIn] = useState(() => localStorage.getItem('dc_isLoggedIn') === 'true');
+  const [user, setUser] = useState(() => localStorage.getItem('dc_user') || '');
+  const [userID, setUserID] = useState(() => localStorage.getItem('dc_userID') || '');
+  const [activeRoom, setActiveRoom] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dc_activeRoom');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,6 +32,20 @@ function App() {
 
   const API_URL = "http://127.0.0.1:8000";
 
+  useEffect(() => {
+    localStorage.setItem('dc_isLoggedIn', String(isLoggedIn));
+    localStorage.setItem('dc_user', user);
+    localStorage.setItem('dc_userID', String(userID));
+  }, [isLoggedIn, user, userID]);
+
+  useEffect(() => {
+    if (activeRoom) {
+      localStorage.setItem('dc_activeRoom', JSON.stringify(activeRoom));
+    } else {
+      localStorage.removeItem('dc_activeRoom');
+    }
+  }, [activeRoom]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (isLogin) {
@@ -36,7 +57,7 @@ function App() {
 
   const handleLogin = async () => {
     try {
-      const res = await fetch(`${API_URL}/login/?login=${username}&password=${password}`, {
+      const res = await fetch(`${API_URL}/login/?login=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`, {
         method: "POST",
       });
       const data = await res.json();
@@ -126,14 +147,20 @@ function App() {
   const handleLogout = () => {
     setIsLoggedIn(false);
     setUser('');
+    setUserID('');
     setActiveRoom(null);
+    localStorage.removeItem('dc_isLoggedIn');
+    localStorage.removeItem('dc_user');
+    localStorage.removeItem('dc_userID');
+    localStorage.removeItem('dc_activeRoom');
+    localStorage.removeItem('dc_dashboard_nav');
+    localStorage.removeItem('dc_dashboard_tab');
     setMessage({ text: 'Logged out successfully', type: 'success' });
   };
 
-  const handleEnterRoom = (roomId, role, roomName) => {
-    setActiveRoom({ roomId, role, roomName });
+  const handleEnterRoom = (userId, roomId, role, roomName, roomCode) => {
+    setActiveRoom({ userId, roomId, role, roomName, roomCode });
   };
-
   const handleLeaveRoom = () => {
     setActiveRoom(null);
   };
@@ -141,10 +168,12 @@ function App() {
   if (isLoggedIn && activeRoom) {
     return (
       <Battlemap
+        userId={activeRoom.userId}
         roomId={activeRoom.roomId}
         role={activeRoom.role}
         roomName={activeRoom.roomName}
         username={username}
+        roomCode={activeRoom.roomCode}
         onLeave={handleLeaveRoom}
       />
     );
@@ -166,16 +195,16 @@ function App() {
       <div className="card">
         <h1>Dungeon Crafter</h1>
         <h2>{isForgotPassword ? 'Reset Password' : (isLogin ? 'Login' : 'Registration')}</h2>
-        
+
         {!isForgotPassword ? (
           <form onSubmit={handleSubmit}>
             <input type="text" placeholder="Username / Nickname" value={username} onChange={(e) => setUsername(e.target.value)} required />
             {!isLogin && <input type="email" placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} required />}
             <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             {!isLogin && <input type="password" placeholder="Confirm password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />}
-            
+
             {message.text && <div className={`message ${message.type}`} style={{ color: message.type === 'error' ? 'red' : 'green', margin: '10px 0' }}>{message.text}</div>}
-            
+
             <button type="submit">{isLogin ? 'Sign In' : 'Create Account'}</button>
           </form>
         ) : (
@@ -183,18 +212,18 @@ function App() {
             <form onSubmit={handleRequestReset}>
               <input type="text" placeholder="Your Username" value={username} onChange={(e) => setUsername(e.target.value)} required />
               <input type="email" placeholder="Your Account Email" value={resetMail} onChange={(e) => setResetMail(e.target.value)} required />
-              
+
               {message.text && <div className={`message ${message.type}`} style={{ color: message.type === 'error' ? 'red' : 'green', margin: '10px 0' }}>{message.text}</div>}
-              
+
               <button type="submit">Send Reset Code</button>
             </form>
           ) : (
             <form onSubmit={handleConfirmReset}>
               <input type="text" placeholder="Enter 6-digit Code" value={resetToken} onChange={(e) => setResetToken(e.target.value)} required />
               <input type="password" placeholder="New Password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
-              
+
               {message.text && <div className={`message ${message.type}`} style={{ color: message.type === 'error' ? 'red' : 'green', margin: '10px 0' }}>{message.text}</div>}
-              
+
               <button type="submit">Confirm New Password</button>
             </form>
           )

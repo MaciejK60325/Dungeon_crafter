@@ -7,7 +7,8 @@
   --bg-nav: #1a1a1a;
   --text-primary: #e0e0e0;
   --text-muted: #888;
-  --color-accent: #00ced1;      /* Cyan */
+  --color-accent: #00ced1;
+  /* Cyan */
   --color-accent-dim: rgba(0, 206, 209, 0.15);
   --color-border: #2d2d2d;
   --color-purple: #bb86fc;
@@ -20,7 +21,8 @@ body.light-theme,
   --bg-nav: #e5e5ea;
   --text-primary: #1c1c1e;
   --text-muted: #6e6e73;
-  --color-accent: #008080;      /* Darker Teal for readability */
+  --color-accent: #008080;
+  /* Darker Teal for readability */
   --color-accent-dim: rgba(0, 128, 128, 0.1);
   --color-border: #d2d2d7;
   --color-purple: #6200ee;
@@ -70,7 +72,8 @@ body {
   transition: color 0.2s;
 }
 
-.nav-left span:hover, .nav-left .active-tab {
+.nav-left span:hover,
+.nav-left .active-tab {
   color: var(--color-accent) !important;
   text-shadow: 0 0 8px var(--color-accent-dim);
 }
@@ -257,8 +260,10 @@ body {
   display: flex;
   flex-direction: column;
   gap: 15px;
-  height: fit-content !important; /* Prevents vertical explosion */
-  align-self: start;              /* Anchors card to its content size */
+  height: fit-content !important;
+  /* Prevents vertical explosion */
+  align-self: start;
+  /* Anchors card to its content size */
   transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background-color 0.3s;
 }
 
@@ -618,4 +623,85 @@ body {
 .cancel-btn:hover {
   background-color: #ff6b6b;
   color: #121212;
+}
+
+.delete-room-btn {
+  width: 24px !important;
+  height: 24px !important;
+  margin-top: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eye-btn {
+  width: 24px !important;
+  height: 20px !important;
+  margin-top: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 4px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eye-btn::before,
+.eye-btn::after {
+  display: none !important;
+}
+
+.delete-room-btn {
+  position: absolute !important;
+  top: 12px !important;
+  right: 12px !important;
+  width: 26px !important;
+  height: 26px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #ff6b6b !important;
+  border-radius: 4px !important;
+  background-color: rgba(255, 107, 107, 0.12) !important;
+  color: #ff6b6b !important;
+  font-size: 14px !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+}
+
+.delete-room-btn::before,
+.delete-room-btn::after {
+  display: none !important;
+  content: none !important;
+}
+
+.delete-room-btn:hover {
+  background-color: #ff6b6b !important;
+  color: #121212 !important;
+}
+
+.eye-btn {
+  width: 28px !important;
+  height: 22px !important;
+  margin: 0 0 0 4px !important;
+  padding: 0 !important;
+  border: 1px solid var(--color-accent) !important;
+  border-radius: 4px !important;
+  background-color: var(--color-accent-dim) !important;
+  color: var(--color-accent) !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+}
+
+.eye-btn::before,
+.eye-btn::after {
+  display: none !important;
+  content: none !important;
 }
